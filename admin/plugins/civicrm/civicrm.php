@@ -8,6 +8,8 @@
 defined('_JEXEC') or die;
 
 jimport('joomla.plugin.plugin');
+use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Factory;
 
 /**
  * CiviCRM User Management Plugin
@@ -32,7 +34,7 @@ class plgUserCivicrm extends JPlugin {
    * @throws Exception on error.
    */
   function onUserAfterSave($user, $isnew, $success, $msg) {
-    $app = JFactory::getApplication();
+    $app = Factory::getApplication();
     self::civicrmResetNavigation();
   }
 
@@ -47,7 +49,7 @@ class plgUserCivicrm extends JPlugin {
    * @throws Exception on error.
    */
   function onUserAfterSaveGroup($var) {
-    $app = JFactory::getApplication();
+    $app = Factory::getApplication();
     self::civicrmResetNavigation();
   }
 
@@ -64,7 +66,7 @@ class plgUserCivicrm extends JPlugin {
    * @throws Exception on error.
    */
   function onUserAfterDelete($user, $succes, $msg) {
-    $app = JFactory::getApplication();
+    $app = Factory::getApplication();
 
     // Instantiate CiviCRM
     require_once JPATH_ROOT . '/administrator/components/com_civicrm/civicrm.settings.php';
@@ -86,7 +88,7 @@ class plgUserCivicrm extends JPlugin {
    */
   public function onUserLogin($user, $options = array()) {
     if (self::isAdminBackend()) {
-      $jUser = JFactory::getUser();
+      $jUser = Factory::getUser();
       $jId = $jUser->get('id');
       self::civicrmResetNavigation($jId);
     }
@@ -133,7 +135,7 @@ class plgUserCivicrm extends JPlugin {
    * @return boolean True if in the Joomla Administrator backend otherwise false
    */
   private function isAdminBackend() {
-    $app = JFactory::getApplication();
+    $app = Factory::getApplication();
 
     // Determine if we are in the Joomla administrator backend
     // In Joomla 3.7+ the isClient() method is used. In earlier versions use the isAdmin() method (deprecated in Joomla 4.0).
@@ -143,6 +145,12 @@ class plgUserCivicrm extends JPlugin {
     elseif (method_exists($app, 'isAdmin')) {
       $isAdmin = $app->isAdmin();
     }
+    // CiviCRM: bypass member check for Joomla admins
+    // CiviCRM: use JFactory::getUser to get the object for authorise() function
+    // $adminTestUser = JFactory::getUser($result->id);
+    // Test of Factory change
+    $adminTestUser = Factory::getUser($result->id);
+
     else {
       throw new \Exception("CiviCRM User Plugin error: no method found to determine Joomla client interface.");
     }
